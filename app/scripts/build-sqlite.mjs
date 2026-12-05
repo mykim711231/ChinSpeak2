@@ -61,7 +61,6 @@ for (const [key, value] of Object.entries({
   lessonMeta: String(metaCount),
   vocabularyGroups: String(Object.keys(vocab).length),
   aiGlosses: String((ai.entries ?? []).length),
-  builtAt: new Date().toISOString(),
 })) db.run('INSERT INTO build_meta (key, value) VALUES (?, ?)', [key, value]);
 
 mkdirSync(dataDir, { recursive: true });
