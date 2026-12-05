@@ -62,8 +62,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 전권 교재·사전·음원 목록은 설치와 버전 업데이트에 포함한다.
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        // 앱 셸과 콘텐츠 DB(content.sqlite)·sql.js WASM은 설치와 버전 업데이트에 포함한다.
+        // 서비스 워커가 직접 서빙해야 오프라인 재실행에서 DB를 열 수 있다. (미사용 word-dict.sqlite는 제외)
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,wasm,sqlite}'],
+        globIgnores: ['**/word-dict.sqlite'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: false,

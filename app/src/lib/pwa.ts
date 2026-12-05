@@ -4,7 +4,7 @@ import { useSettingsStore } from '../stores/useSettingsStore';
 
 const B = import.meta.env.BASE_URL;
 const CORE_CACHE = 'chinspeak2-core-v1';
-const CORE = ['index.html', 'data/content.sqlite', 'sql-wasm.wasm',
+const CORE = ['index.html',
   'data/zh-tts-manifest.json', 'data/zh-b-tts-manifest.json', 'data/ko-tts-manifest.json'];
 let registration: ServiceWorkerRegistration | undefined;
 let running: Promise<void> | undefined;
@@ -19,6 +19,13 @@ function updateAvailable(): void {
   useOfflineStore.setState((s) => ({ updateReady: true, updateState: s.updateState === 'applying' ? 'applying' : 'ready' }));
 }
 
+/** 콘텐츠 DB와 WASM을 서비스 워커(precache)가 실제로 서빙할 수 있는지 확인한다. */
+async function dbServable(): Promise<boolean> {
+  const hit = (file: string) => caches.match(new URL(`${B}${file}`, location.origin).href, { ignoreSearch: true });
+  const [db, wasm] = await Promise.all([hit('data/content.sqlite'), hit('sql-wasm.wasm')]);
+  return !!db && !!wasm;
+}
+
 function coreVersion(): string {
   return `${__APP_VERSION__}-${__APP_BUILD__}`;
 }
@@ -28,7 +35,7 @@ async function refreshCoreStatus(): Promise<void> {
   try {
     const cache = await caches.open(CORE_CACHE);
     const cachedVersion = await cache.match('core-version').then((r) => (r ? r.text() : null)).catch(() => null);
-    useOfflineStore.setState({ core: cachedVersion === coreVersion() ? 'ready' : 'idle' });
+    useOfflineStore.setState({ core: cachedVersion === coreVersion() && await dbServable() ? 'ready' : 'idle' });
   } catch { useOfflineStore.setState({ core: 'idle' }); }
 }
 
@@ -123,6 +130,9 @@ function prepareOffline(force = false): Promise<void> {
         }));
         await cache.put('core-version', new Response(version));
       }
+      // 콘텐츠 DB·WASM이 서비스 워커 캐시에 실제로 있어야 오프라인 준비로 본다.
+      await navigator.serviceWorker.ready;
+      if (!(await dbServable())) throw new Error('db-not-cached');
       await migrateAudioCache();
       useOfflineStore.setState({ core: 'ready' });
       // 녹음 음원 자동 다운로드는 부팅에서 분리한다(첫 사용자 상호작용 후 시작).
