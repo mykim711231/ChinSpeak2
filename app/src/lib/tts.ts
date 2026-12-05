@@ -60,6 +60,12 @@ let settle: (() => void) | null = null; // 진행 중인 speakAsync 를 끝낸�
 let speechRequest = 0;
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+/** 학습 언어의 기기 음성이 있는지. 없으면 기기 음성 설정이어도 녹음 음성으로 대신 재생한다. */
+function hasDeviceVoice(voiceUri: string | null | undefined = null): boolean {
+  if (!ttsSupported()) return false;
+  return pickVoice(window.speechSynthesis.getVoices(), 'zh-CN', voiceUri ?? null) !== null;
+}
+
 export function stopSpeak() {
   speechRequest++;
   if (audio) { audio.pause(); audio = null; }
@@ -134,7 +140,7 @@ export async function speakAsync(text: string, rate?: number, lang: 'zh' | 'ko' 
   stopSpeak();
   useOfflineStore.setState({ playbackError: null });
   const request = speechRequest;
-  const device = forceDevice || settings.voiceMode === 'device';
+  const device = forceDevice || (settings.voiceMode === 'device' && (lang === 'ko' || hasDeviceVoice(voiceUriOverride ?? settings.ttsVoiceUri)));
   const url = device ? null : await (lang === 'ko' ? koMp3Url(text) : mp3Url(text));
   // 음원을 조회하는 동안 중단하거나 다른 재생을 시작했으면 이전 요청은 재생하지 않는다.
   if (request !== speechRequest) return;
@@ -163,9 +169,10 @@ function dialogueBVoiceUri(): string | null | undefined {
 
 export async function speakDialogueB(text: string, rate?: number): Promise<void> {
   const settings = useSettingsStore.getState();
-  if (settings.voiceMode === 'device' && !settings.deviceAB) return speakAsync(text, rate);
+  const deviceUsable = settings.voiceMode === 'device' && hasDeviceVoice(settings.ttsVoiceUri);
+  if (deviceUsable && !settings.deviceAB) return speakAsync(text, rate);
   const speed = rate ?? settings.ttsRate;
-  if (settings.voiceMode === 'device') return speakAsync(text, speed, 'zh', true, dialogueBVoiceUri());
+  if (deviceUsable) return speakAsync(text, speed, 'zh', true, dialogueBVoiceUri());
   stopSpeak();
   useOfflineStore.setState({ playbackError: null });
   const request = speechRequest;
@@ -199,8 +206,9 @@ export async function playPassive(text: string, rate: number | undefined, lang: 
   const request = ++passiveRequest;
   const settings = useSettingsStore.getState();
   // 녹음 음성은 항상 B 음원을 쓰고, 기기 음성에서만 화자 분리 설정을 따른다.
-  const useB = b && (settings.voiceMode === 'device' ? settings.deviceAB : true);
-  if (settings.voiceMode === 'device') {
+  const deviceUsable = settings.voiceMode === 'device' && (lang === 'ko' || hasDeviceVoice(settings.ttsVoiceUri));
+  const useB = b && (deviceUsable ? settings.deviceAB : true);
+  if (deviceUsable) {
     const voiceUriOverride = useB && lang === 'zh' ? dialogueBVoiceUri() : undefined;
     await speakAsync(text, rate, lang, false, voiceUriOverride);
     return !useOfflineStore.getState().playbackError;

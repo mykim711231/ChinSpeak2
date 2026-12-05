@@ -60,7 +60,7 @@ export default function VoiceSetupBanner({
   return (
     <div className={t.box} role="note">
       <p className={t.text}>
-        <b>{languageLabel} 음성</b>이 감지되지 않았어요. 설정에서 음성을 추가해 주세요.
+        <b>{languageLabel} 기기 음성</b>이 없어 녹음 음성으로 재생해요. 기기 음성을 쓰려면 설정에서 추가해 주세요.
       </p>
       <Link to={settingsTo} className={t.button}>설정에서 음성 추가</Link>
       <button type="button" className={t.close} aria-label="음성 안내 닫기" onClick={() => setHidden(true)}>

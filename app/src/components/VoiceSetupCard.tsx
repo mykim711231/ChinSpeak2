@@ -130,7 +130,7 @@ export default function VoiceSetupCard({ voices, locale, languageLabel, variant 
     <div className={t.box} role="note">
       <p className={t.title}>기기에서 {languageLabel} 음성 준비</p>
       <p className={t.muted}>
-        {languageLabel} 음성이 아직 감지되지 않았어요. 아래 경로에서 음성을 설치해 주세요.
+        {languageLabel} 음성이 아직 감지되지 않아 지금은 녹음 음성으로 재생해요. 기기 음성을 쓰려면 아래 경로에서 설치해 주세요.
       </p>
       {!online && (
         <p className={t.muted}>지금 오프라인이라 온라인 음성은 사용할 수 없어요. 기기 음성만 표시됩니다.</p>

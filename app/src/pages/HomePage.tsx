@@ -93,7 +93,7 @@ export default function HomePage() {
             <Icon name="speaker" size={16} /> 이어서 학습 <Icon name="arrowRight" size={14} />
           </Link>
           <Link to="/path" className="inline-flex items-center gap-1.5 rounded-full border border-white/60 text-white font-semibold text-sm px-4 py-2">
-            <Icon name="map" size={16} /> 학습 경로
+            <Icon name="map" size={16} /> 교재 목차
           </Link>
           <button type="button" onClick={() => setQr(true)} className="inline-flex items-center gap-1.5 rounded-full bg-white/20 text-white font-semibold text-sm px-4 py-2 sm:ml-auto">
             <Icon name="qr" size={16} /> QR 코드

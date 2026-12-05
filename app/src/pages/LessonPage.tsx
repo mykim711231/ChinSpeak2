@@ -199,7 +199,7 @@ export default function LessonPage() {
   return (
     <main ref={follow.readingRef} className="p-4 pb-24 space-y-4">
       <Link to="/path" className="text-sm text-slate-500">
-        ← 학습 경로
+        ← 목차
       </Link>
 
       <header>
