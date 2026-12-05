@@ -1,0 +1,91 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root {
+  --fs: 1;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-hanzi: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-pinyin: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+html { font-size: calc(16px * var(--fs)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { @apply bg-paper text-slate-900 antialiased; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+@layer components {
+  .reading-zh { @apply font-hanzi text-xl sm:text-2xl font-medium leading-snug; overflow-wrap: anywhere; }
+  .reading-pinyin { @apply font-pinyin text-base sm:text-lg leading-snug text-slate-600; overflow-wrap: anywhere; }
+  .playback-controls { @apply sticky z-20 rounded-xl bg-paper/95 py-2 shadow-sm backdrop-blur; }
+}
+
+/* 각 음절이 차지하는 폭을 확보해 큰 병음과 성조가 옆 글자에 겹치지 않게 한다. */
+.han-text { font-family: var(--font-hanzi); line-break: strict; }
+.han-text--ruby { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.25rem 0.125rem; line-height: 1.25; }
+.han-text > span { display: inline-flex; align-items: flex-end; }
+.han-ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; vertical-align: bottom; }
+.han-ruby rt {
+  display: block;
+  font-family: var(--font-pinyin);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #475569;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+}
+
+/* 표 행의 box-shadow는 모바일에서 이전 재생 테두리가 남을 수 있어 셀 배경·선으로 표시한다. */
+.related-vocab tr > td { background-color: transparent; background-image: none; }
+.related-vocab tr[aria-current="true"] > td { background-color: #fffbeb; }
+.related-vocab tr[aria-current="true"] > td:first-child { background-image: linear-gradient(to right, #b45309 3px, transparent 3px); }
+/* 설명 속 중국어도 줄 안에서 병음을 표시하고 글자 사이에서 자연스럽게 줄바꿈한다. */
+.grammar-annotated { line-height: 2.25; }
+.grammar-annotated [lang="zh-Hans"] { font-family: var(--font-hanzi); }
+.grammar-annotated ruby { display: inline-flex; flex-direction: column-reverse; align-items: center; vertical-align: bottom; }
+.grammar-annotated ruby + ruby { margin-left: 0.125rem; }
+.grammar-annotated rt { display: block; white-space: nowrap; font-family: var(--font-pinyin); font-size: 0.75rem; font-weight: 400; color: #475569; line-height: 1.15; }
+@media (min-width: 640px) {
+  .han-ruby rt { font-size: 1.125rem; line-height: 1.333334; }
+}
+
+/* 청색광 차단 — html[data-bluelight] 단계(1~3)별로 호박색을 multiply 합성 (SMCB 동일 방식) */
+html[data-bluelight] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483647;
+  pointer-events: none; mix-blend-mode: multiply;
+}
+html[data-bluelight="1"] body::after { background: rgb(255 242 226); }
+html[data-bluelight="2"] body::after { background: rgb(255 230 204); }
+html[data-bluelight="3"] body::after { background: rgb(255 214 172); }
+
+:focus-visible { outline: 2px solid #b45309; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* 화면 테마 — 공통 밝기/배경만 부드럽게 바꾼다. */
+html[data-theme="sepia"] body { background-color: #f4ead8 !important; color: #3f3428 !important; }
+html[data-theme="sepia"] .bg-paper, html[data-theme="sepia"] .bg-white { background-color: #fff8eb !important; }
+html[data-theme="sepia"] .bg-slate-50, html[data-theme="sepia"] .bg-slate-100 { background-color: #f0e3c8 !important; }
+html[data-theme="sepia"] .text-slate-900, html[data-theme="sepia"] .text-slate-800 { color: #3f3428 !important; }
+html[data-theme="sepia"] .text-slate-700, html[data-theme="sepia"] .text-slate-600 { color: #5c4b37 !important; }
+html[data-theme="sepia"] .text-slate-500, html[data-theme="sepia"] .text-slate-400 { color: #806b50 !important; }
+html[data-theme="sepia"] .border-slate-200, html[data-theme="sepia"] .border-slate-300 { border-color: #d8c3a0 !important; }
+
+html[data-theme="dark"] body { background-color: #0f172a !important; color: #e2e8f0 !important; }
+html[data-theme="dark"] .bg-paper, html[data-theme="dark"] .bg-white { background-color: #1e293b !important; }
+html[data-theme="dark"] .bg-slate-50, html[data-theme="dark"] .bg-slate-100 { background-color: #172033 !important; }
+html[data-theme="dark"] .bg-slate-200 { background-color: #334155 !important; }
+html[data-theme="dark"] .text-slate-900, html[data-theme="dark"] .text-slate-800 { color: #e2e8f0 !important; }
+html[data-theme="dark"] .text-slate-700, html[data-theme="dark"] .text-slate-600 { color: #cbd5e1 !important; }
+html[data-theme="dark"] .text-slate-500, html[data-theme="dark"] .text-slate-400 { color: #94a3b8 !important; }
+html[data-theme="dark"] .border-slate-200, html[data-theme="dark"] .border-slate-300 { border-color: #334155 !important; }
+html[data-theme="dark"] .bg-brand-50 { background-color: #172554 !important; }
+html[data-theme="dark"] .text-brand { color: #93c5fd !important; }
+html[data-theme="dark"] .bg-amber-50 { background-color: #422006 !important; color: #fde68a !important; }
+html[data-theme="dark"] .bg-red-50 { background-color: #450a0a !important; }
+
+@layer components {
+  .reading-en { @apply font-en text-xl sm:text-2xl leading-snug; overflow-wrap: anywhere; }
+  .reading-ko { @apply text-base leading-relaxed text-slate-700; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white p-4; }
+}
+
+:focus-visible { outline: 2px solid theme('colors.brand.DEFAULT'); outline-offset: 2px; }
+[data-expression-match] { outline: 2px solid theme('colors.brand.DEFAULT'); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+

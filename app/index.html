@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b45309" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="/ChinSpeak2/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/ChinSpeak2/icons/icon-192.png" />
+    <title>ChinSpeak2</title>
+    <style>
+      html, body { margin: 0; background: #fff; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
+      #root { min-height: 100dvh; }
+      .boot-splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #b45309; }
+      .boot-splash__icon { width: 68px; height: 68px; padding: 8px; border-radius: 20px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+      .boot-splash__name { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+            .boot-splash__spinner { width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .28); border-top-color: #fff; border-radius: 50%; animation: boot-spin .8s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-color-scheme: dark) {
+        html, body { background: #0f172a; color: #e2e8f0; }
+        .boot-splash { background: #0f172a; }
+        .boot-splash__spinner { border-color: rgba(226, 232, 240, .18); border-top-color: #b45309; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-splash" aria-hidden="true">
+        <img src="%BASE_URL%icons/icon.svg" alt="" class="boot-splash__icon" />
+        <div class="boot-splash__name">ChinSpeak2</div>
+        <div class="boot-splash__spinner"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
