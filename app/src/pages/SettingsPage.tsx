@@ -28,6 +28,7 @@ function VolDownload({ vol }: { vol: number }) {
   const [urls, setUrls] = useState<string[]>([]);
   const [have, setHave] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const cancel = useRef(new AbortController());
   const autoPhase = useOfflineStore((s) => s.audio);
@@ -47,9 +48,17 @@ function VolDownload({ vol }: { vol: number }) {
     setBusy(false); void refresh();
   };
   const remove = async () => {
-    useSettingsStore.getState().setAutoDownload(false);
-    await pauseOfflineDownload();
-    await deleteVol(urls);
+    if (removing !== null) return;
+    const auto = useSettingsStore.getState().autoDownload;
+    const extra = auto ? '\n자동 저장이 켜져 있으면 다시 받기 때문에, 삭제하면 자동 저장도 함께 꺼요.' : '';
+    if (!window.confirm(`Vol.${vol}에서 내려받은 음원 ${have}개를 지울까요?\n지운 뒤 녹음 음성으로 들으려면 다시 받아야 해요.${extra}`)) return;
+    setRemoving(0);
+    try {
+      if (auto) useSettingsStore.getState().setAutoDownload(false);
+      await pauseOfflineDownload();
+      await deleteVol(urls, (done, all) => setRemoving(Math.round((done / Math.max(1, all)) * 100)));
+    } catch { setErr('지우지 못했어요. 다시 시도해 주세요.'); }
+    setRemoving(null);
     void refresh();
   };
   return (
@@ -57,7 +66,7 @@ function VolDownload({ vol }: { vol: number }) {
       {busy ? (
         <button type="button" className={pill} onClick={() => cancel.current.abort()}>중단 {Math.round((have / Math.max(1, total)) * 100)}%</button>
       ) : full ? (
-        <button type="button" className={pill} disabled={autoPhase === 'downloading'} onClick={() => void remove()}><Icon name="trash" size={14} /> 삭제</button>
+        <button type="button" className={pill} disabled={autoPhase === 'downloading' || removing !== null} onClick={() => void remove()}><Icon name="trash" size={14} /> {removing !== null ? `지우는 중 ${removing}%` : '삭제'}</button>
       ) : (
         <button type="button" className={pill} disabled={!total || autoPhase === 'downloading'} onClick={() => void run()}><Icon name="download" size={14} /> 받기</button>
       )}
@@ -242,7 +251,7 @@ export default function SettingsPage() {
           <Row label="재생 방식" description="기기 음성을 오프라인에서 쓰려면 스마트폰에 중국어 음성팩이 설치되어 있어야 해요." stack>
             <Segmented<'device' | 'recorded'> value={s.voiceMode}
               options={[{ v: 'device', l: '기기 음성' }, { v: 'recorded', l: '녹음 음성' }]}
-              onChange={(mode) => { stopSpeak(); s.setVoiceMode(mode); showToast(mode === 'device' ? '기기 음성으로 재생해요.' : '녹음 음성으로 재생해요.'); }} />
+              onChange={(mode) => { stopSpeak(); if (mode === 'recorded' && !s.autoDownload) s.setAutoDownload(true); s.setVoiceMode(mode); showToast(mode === 'device' ? '기기 음성으로 재생해요.' : '녹음 음성으로 재생해요.'); }} />
           </Row>
           {s.voiceMode === 'recorded' ? (
             <Row label="화자 분리" description="녹음 음성은 A 대사를 A 음원, B 대사를 B 음원으로 재생해요. A Xiaoxiao(여성) / B Yunxi(남성)." stack>

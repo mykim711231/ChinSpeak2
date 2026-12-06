@@ -159,6 +159,11 @@ export async function downloadVol(urls: string[], onProgress: (done: number) => 
   if (result.failed) throw new Error('받지 못한 음원이 있어요. 다시 시도해 주세요.');
 }
 
-export async function deleteVol(urls: string[]): Promise<void> {
-  await Promise.all(urls.map((u) => audioStore.delete(u)));
+export async function deleteVol(urls: string[], onProgress?: (done: number, total: number) => void): Promise<void> {
+  const batchSize = 100;
+  onProgress?.(0, urls.length);
+  for (let i = 0; i < urls.length; i += batchSize) {
+    await Promise.all(urls.slice(i, i + batchSize).map((u) => audioStore.delete(u)));
+    onProgress?.(Math.min(i + batchSize, urls.length), urls.length);
+  }
 }
